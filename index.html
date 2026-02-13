@@ -69,7 +69,6 @@
             box-shadow: 0 4px 12px rgba(6, 78, 59, 0.2);
         }
 
-        /* Diet Toggle Styling */
         .diet-toggle {
             background: var(--apple-gray);
             padding: 4px;
@@ -168,6 +167,24 @@
             border-radius: 18px;
             font-weight: 700;
         }
+
+        .remark-chip {
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            font-size: 11px;
+            font-weight: 500;
+            color: #4b5563;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .remark-chip.active {
+            background: var(--fresh-green);
+            color: white;
+            border-color: var(--fresh-green);
+        }
     </style>
 </head>
 <body>
@@ -187,14 +204,12 @@
     </header>
 
     <main class="flex-grow">
-        <!-- Diet Toggle -->
         <div class="diet-toggle">
             <div class="diet-option active" id="filter-all" onclick="setDiet('all')">All</div>
             <div class="diet-option" id="filter-veg" onclick="setDiet('veg')">Veg Only</div>
             <div class="diet-option" id="filter-non-veg" onclick="setDiet('non-veg')">Non-Veg</div>
         </div>
 
-        <!-- Hero Card -->
         <div class="px-6 pt-4 pb-2">
             <div class="rich-gradient p-6 rounded-[28px] text-white relative overflow-hidden shadow-xl">
                 <div class="relative z-10">
@@ -205,19 +220,13 @@
             </div>
         </div>
 
-        <!-- Categories -->
         <div class="sticky top-[73px] bg-white/80 backdrop-blur-md z-30 py-4 px-6">
-            <div class="flex gap-2 overflow-x-auto category-scroll" id="tabs-container">
-                <!-- Tabs injected here -->
-            </div>
+            <div class="flex gap-2 overflow-x-auto category-scroll" id="tabs-container"></div>
         </div>
 
-        <div class="px-6 space-y-4 pb-32" id="menu-container">
-            <!-- Items injected here -->
-        </div>
+        <div class="px-6 space-y-4 pb-32" id="menu-container"></div>
     </main>
 
-    <!-- Floating Summary -->
     <div id="summary-bar" class="hidden fixed bottom-6 left-0 right-0 z-40 px-6 pointer-events-none">
         <div class="max-w-[430px] mx-auto pointer-events-auto">
             <button onclick="openCart()" class="w-full rich-gradient text-white p-4 rounded-2xl flex justify-between items-center shadow-2xl">
@@ -236,17 +245,52 @@
         </div>
     </div>
 
-    <!-- Cart Overlay & Sheet -->
     <div id="overlay" class="fixed inset-0 bg-black/40 z-[110] opacity-0 pointer-events-none transition-opacity duration-300" onclick="closeCart()"></div>
-    <div id="cart-sheet" class="fixed bottom-0 left-0 right-0 bg-white z-[120] max-w-[430px] mx-auto p-6 flex flex-col max-h-[90vh]">
-        <div class="w-12 h-1 bg-gray-200 rounded-full mx-auto mb-6"></div>
-        <h3 class="text-2xl font-bold mb-6">Review Order</h3>
-        <div id="cart-items-list" class="flex-grow overflow-y-auto space-y-4 pr-1"></div>
-        <div class="mt-6 pt-6 border-t border-gray-100 space-y-4">
+    
+    <!-- Checkout Sheet -->
+    <div id="cart-sheet" class="fixed bottom-0 left-0 right-0 bg-white z-[120] max-w-[430px] mx-auto p-6 flex flex-col max-h-[95vh] overflow-y-auto no-scrollbar">
+        <div class="w-12 h-1 bg-gray-200 rounded-full mx-auto mb-6 shrink-0"></div>
+        <h3 class="text-2xl font-bold mb-4 shrink-0">Review Order</h3>
+        
+        <div id="cart-items-list" class="shrink-0 space-y-4 pr-1 mb-6 border-b border-gray-50 pb-6"></div>
+
+        <div class="space-y-4 pb-6">
+            <!-- Orderer Info -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Your Name</label>
+                    <input id="user-name" type="text" class="w-full bg-transparent border-none p-0 text-sm focus:ring-0 placeholder-gray-300" placeholder="John Doe">
+                </div>
+                <div class="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Phone Number</label>
+                    <input id="user-phone" type="tel" class="w-full bg-transparent border-none p-0 text-sm focus:ring-0 placeholder-gray-300" placeholder="9876543210">
+                </div>
+            </div>
+
+            <!-- Address -->
             <div class="bg-emerald-50 p-4 rounded-2xl">
                 <label class="text-[10px] font-bold text-emerald-800 uppercase tracking-widest block mb-2">Delivery Address</label>
-                <textarea id="address" class="w-full bg-transparent border-none p-0 text-sm focus:ring-0 placeholder-emerald-300 min-h-[60px]" placeholder="Flat No, Building, Landmark, Sector, Gurugram..."></textarea>
+                <div class="flex gap-2">
+                    <i class="fa-solid fa-location-dot text-emerald-600 mt-1"></i>
+                    <textarea id="address" class="w-full bg-transparent border-none p-0 text-sm focus:ring-0 placeholder-emerald-300 min-h-[50px]" placeholder="Building, Landmark, Sector, Gurugram..."></textarea>
+                </div>
             </div>
+
+            <!-- Remarks/Instructions -->
+            <div class="space-y-3">
+                <label class="text-[10px] font-bold text-gray-400 uppercase">Instructions</label>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="toggleRemarkTag('Leave at guard')" class="remark-chip">Leave at guard</button>
+                    <button onclick="toggleRemarkTag('WhatsApp me')" class="remark-chip">WhatsApp me</button>
+                    <button onclick="toggleRemarkTag('Make it Spicy')" class="remark-chip">Spicy</button>
+                    <button onclick="toggleRemarkTag('Normal Spice')" class="remark-chip">Normal</button>
+                    <button onclick="toggleRemarkTag('Less Oil')" class="remark-chip">Less Oil</button>
+                </div>
+                <textarea id="remarks" class="w-full bg-gray-50 border border-gray-100 rounded-xl p-3 text-sm focus:ring-1 focus:ring-emerald-500 outline-none placeholder-gray-300 min-h-[60px]" placeholder="Add custom instructions..."></textarea>
+            </div>
+        </div>
+
+        <div class="mt-auto shrink-0 pt-4 border-t border-gray-100 space-y-4 bg-white">
             <div class="flex justify-between px-2"><span class="text-gray-500">Grand Total</span><span id="cart-final-total" class="text-2xl font-bold text-emerald-900">₹0</span></div>
             <button onclick="sendOrder()" class="wa-btn w-full py-4 flex items-center justify-center gap-3 text-lg">
                 <i class="fa-brands fa-whatsapp text-2xl"></i> Checkout & Send
@@ -285,6 +329,7 @@
     let cart = {};
     let activeTab = 'All';
     let dietFilter = 'all';
+    let selectedRemarks = new Set();
 
     const categories = ['All', 'Thalis', 'Rice', 'Chinese', 'Rolls'];
 
@@ -318,7 +363,6 @@
     function renderMenu() {
         const container = document.getElementById('menu-container');
         let items = activeTab === 'All' ? menuData : menuData.filter(i => i.category === activeTab);
-        
         if (dietFilter === 'veg') items = items.filter(i => i.isVeg);
         if (dietFilter === 'non-veg') items = items.filter(i => !i.isVeg);
         
@@ -381,6 +425,21 @@
         }
     }
 
+    function toggleRemarkTag(text) {
+        const remarksArea = document.getElementById('remarks');
+        let currentText = remarksArea.value.trim();
+        
+        if (currentText.includes(text)) {
+            currentText = currentText.replace(text, '').replace(/,\s*,/g, ',').replace(/^,\s*|\s*,\s*$/g, '').trim();
+        } else {
+            currentText = currentText ? `${currentText}, ${text}` : text;
+        }
+        remarksArea.value = currentText;
+        
+        // Visual toggle
+        event.target.classList.toggle('active');
+    }
+
     function openCart() {
         if (Object.keys(cart).length === 0) return;
         document.getElementById('cart-sheet').classList.add('open');
@@ -410,13 +469,33 @@
     }
 
     function sendOrder() {
+        const name = document.getElementById('user-name').value.trim();
+        const phone = document.getElementById('user-phone').value.trim();
         const address = document.getElementById('address').value.trim();
-        if (!address) { alert("Please enter a delivery address."); return; }
+        const remarks = document.getElementById('remarks').value.trim();
+
+        if (!name || !phone || !address) { 
+            alert("Please fill in your Name, Phone and Address to continue."); 
+            return; 
+        }
+
         const items = Object.values(cart);
-        let orderStr = "*📦 NEW ORDER - THE REFRESHMENT CAFÉ*\n\n";
+        let orderStr = `*📦 NEW ORDER - THE REFRESHMENT CAFÉ*\n\n`;
+        orderStr += `👤 *Customer:* ${name}\n`;
+        orderStr += `📞 *Phone:* ${phone}\n\n`;
+        
         items.forEach((item, idx) => { orderStr += `${idx + 1}. *${item.name}* (${item.qty}) - ₹${item.price * item.qty}\n`; });
+        
         const total = items.reduce((s, i) => s + (i.price * i.qty), 0);
-        orderStr += `\n*GRAND TOTAL: ₹${total}*\n\n📍 *ADDRESS:*\n${address}`;
+        orderStr += `\n*GRAND TOTAL: ₹${total}*\n`;
+        orderStr += `\n📍 *DELIVERY ADDRESS:*\n${address}\n`;
+        
+        if (remarks) {
+            orderStr += `\n📝 *INSTRUCTIONS:* ${remarks}`;
+        }
+        
+        orderStr += `\n\n_Please confirm this order!_`;
+        
         window.open(`https://wa.me/919354957437?text=${encodeURIComponent(orderStr)}`, '_blank');
     }
 
