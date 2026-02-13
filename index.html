@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Refreshment Café | Gurugram</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --fresh-green: #064e3b;
+            --rich-gold: #d97706;
+            --apple-gray: #f5f5f7;
+            --premium-black: #1d1d1f;
+            --veg-green: #008000;
+            --non-veg-red: #cc0000;
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f0f2f0;
+            color: var(--premium-black);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 430px;
+            background-color: #ffffff;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .category-scroll::-webkit-scrollbar { display: none; }
+        .category-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .category-tab {
+            padding: 8px 18px;
+            border-radius: 980px;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--apple-gray);
+            color: #6e6e73;
+        }
+
+        .category-tab.active {
+            background: var(--fresh-green);
+            color: white;
+            box-shadow: 0 4px 12px rgba(6, 78, 59, 0.2);
+        }
+
+        /* Diet Toggle Styling */
+        .diet-toggle {
+            background: var(--apple-gray);
+            padding: 4px;
+            border-radius: 12px;
+            display: flex;
+            margin: 16px 24px 0 24px;
+        }
+
+        .diet-option {
+            flex: 1;
+            padding: 8px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 9px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            color: #6e6e73;
+        }
+
+        .diet-option.active {
+            background: white;
+            color: var(--premium-black);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .menu-card {
+            border-radius: 24px;
+            background: #ffffff;
+            border: 1px solid #f0f0f0;
+            transition: all 0.2s ease;
+        }
+
+        .diet-indicator {
+            width: 12px;
+            height: 12px;
+            border: 1px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 2px;
+            margin-bottom: 4px;
+        }
+
+        .diet-indicator-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .veg { border-color: var(--veg-green); }
+        .veg .diet-indicator-dot { background-color: var(--veg-green); }
+        .non-veg { border-color: var(--non-veg-red); }
+        .non-veg .diet-indicator-dot { background-color: var(--non-veg-red); }
+
+        .add-btn {
+            background: var(--fresh-green);
+            color: white;
+            border-radius: 12px;
+            padding: 8px 16px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .qty-control {
+            background: var(--apple-gray);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .qty-btn {
+            padding: 8px 12px;
+            color: var(--fresh-green);
+            font-weight: bold;
+        }
+
+        #cart-sheet {
+            transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+            border-radius: 32px 32px 0 0;
+        }
+
+        #cart-sheet.open {
+            transform: translateY(0);
+        }
+
+        .rich-gradient {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+        }
+
+        .wa-btn {
+            background: #25D366;
+            color: white;
+            border-radius: 18px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <header class="glass-nav px-6 py-4 flex justify-between items-center">
+        <div>
+            <h1 class="text-xl font-bold tracking-tight text-emerald-900">The Refreshment Café</h1>
+            <div class="flex items-center text-[11px] text-gray-500 font-medium">
+                <i class="fa-solid fa-location-dot mr-1 text-orange-500"></i> GURUGRAM, HARYANA
+            </div>
+        </div>
+        <button onclick="openCart()" class="relative w-10 h-10 bg-emerald-50 rounded-full flex items-center justify-center">
+            <i class="fa-solid fa-bag-shopping text-emerald-800"></i>
+            <span id="cart-badge" class="hidden absolute -top-1 -right-1 bg-orange-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white">0</span>
+        </button>
+    </header>
+
+    <main class="flex-grow">
+        <!-- Diet Toggle -->
+        <div class="diet-toggle">
+            <div class="diet-option active" id="filter-all" onclick="setDiet('all')">All</div>
+            <div class="diet-option" id="filter-veg" onclick="setDiet('veg')">Veg Only</div>
+            <div class="diet-option" id="filter-non-veg" onclick="setDiet('non-veg')">Non-Veg</div>
+        </div>
+
+        <!-- Hero Card -->
+        <div class="px-6 pt-4 pb-2">
+            <div class="rich-gradient p-6 rounded-[28px] text-white relative overflow-hidden shadow-xl">
+                <div class="relative z-10">
+                    <h2 class="text-2xl font-bold mt-1 leading-tight text-white">Fresh & Rich.</h2>
+                    <p class="text-emerald-100 text-xs mt-1 opacity-80">Gurugram's Favourite Cloud Kitchen</p>
+                </div>
+                <i class="fa-solid fa-leaf absolute -bottom-4 -right-4 text-emerald-400 opacity-20 text-8xl rotate-12"></i>
+            </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="sticky top-[73px] bg-white/80 backdrop-blur-md z-30 py-4 px-6">
+            <div class="flex gap-2 overflow-x-auto category-scroll" id="tabs-container">
+                <!-- Tabs injected here -->
+            </div>
+        </div>
+
+        <div class="px-6 space-y-4 pb-32" id="menu-container">
+            <!-- Items injected here -->
+        </div>
+    </main>
+
+    <!-- Floating Summary -->
+    <div id="summary-bar" class="hidden fixed bottom-6 left-0 right-0 z-40 px-6 pointer-events-none">
+        <div class="max-w-[430px] mx-auto pointer-events-auto">
+            <button onclick="openCart()" class="w-full rich-gradient text-white p-4 rounded-2xl flex justify-between items-center shadow-2xl">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 p-2 rounded-lg"><i class="fa-solid fa-cart-shopping"></i></div>
+                    <div class="text-left">
+                        <p class="text-[10px] uppercase font-bold opacity-70">Your Order</p>
+                        <p id="summary-count" class="text-sm font-bold">0 Items</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs opacity-70">Total</p>
+                    <p id="summary-price" class="text-lg font-bold">₹0</p>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Cart Overlay & Sheet -->
+    <div id="overlay" class="fixed inset-0 bg-black/40 z-[110] opacity-0 pointer-events-none transition-opacity duration-300" onclick="closeCart()"></div>
+    <div id="cart-sheet" class="fixed bottom-0 left-0 right-0 bg-white z-[120] max-w-[430px] mx-auto p-6 flex flex-col max-h-[90vh]">
+        <div class="w-12 h-1 bg-gray-200 rounded-full mx-auto mb-6"></div>
+        <h3 class="text-2xl font-bold mb-6">Review Order</h3>
+        <div id="cart-items-list" class="flex-grow overflow-y-auto space-y-4 pr-1"></div>
+        <div class="mt-6 pt-6 border-t border-gray-100 space-y-4">
+            <div class="bg-emerald-50 p-4 rounded-2xl">
+                <label class="text-[10px] font-bold text-emerald-800 uppercase tracking-widest block mb-2">Delivery Address</label>
+                <textarea id="address" class="w-full bg-transparent border-none p-0 text-sm focus:ring-0 placeholder-emerald-300 min-h-[60px]" placeholder="Flat No, Building, Landmark, Sector, Gurugram..."></textarea>
+            </div>
+            <div class="flex justify-between px-2"><span class="text-gray-500">Grand Total</span><span id="cart-final-total" class="text-2xl font-bold text-emerald-900">₹0</span></div>
+            <button onclick="sendOrder()" class="wa-btn w-full py-4 flex items-center justify-center gap-3 text-lg">
+                <i class="fa-brands fa-whatsapp text-2xl"></i> Checkout & Send
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const menuData = [
+        { id: 1, name: "Veg Thali", desc: "2 Roti, Kadhai Paneer, Dal, Kadi Chawal, Chutney", price: 150, category: "Thalis", isVeg: true },
+        { id: 2, name: "Kadhi Chawal", desc: "Classic home-style kadhi with steamed rice", price: 100, category: "Rice", isVeg: true },
+        { id: 3, name: "Choley Chawal", desc: "Spiced chickpeas with basmati rice", price: 100, category: "Rice", isVeg: true },
+        { id: 4, name: "Yellow Dal Chawal", desc: "Comforting yellow dal with rice", price: 100, category: "Rice", isVeg: true },
+        { id: 5, name: "Egg Curry With Rice", desc: "Protein packed egg masala with rice", price: 170, category: "Rice", isVeg: false },
+        { id: 6, name: "Chicken Curry with Rice", desc: "Juicy chicken gravy + 2 Roti", price: 250, category: "Rice", isVeg: false },
+        { id: 7, name: "Chicken Manchurian with Rice", desc: "Fusion chicken balls with fried rice", price: 190, category: "Rice", isVeg: false },
+        { id: 8, name: "Veg Fried Rice", desc: "Wok-tossed garden veggies with rice", price: 100, category: "Rice", isVeg: true },
+        { id: 9, name: "Egg Fried Rice", desc: "Street style egg tossed rice", price: 100, category: "Rice", isVeg: false },
+        { id: 10, name: "Chicken Fried Rice", desc: "Fresh chicken tossed fried rice", price: 100, category: "Rice", isVeg: false },
+        { id: 11, name: "Lemmon Rice", desc: "Tempered lemon rice with peanuts", price: 110, category: "Rice", isVeg: true },
+        { id: 12, name: "Egg Noodle", desc: "Tossed noodles with scrambled eggs", price: 100, category: "Chinese", isVeg: false },
+        { id: 13, name: "Chicken Noodle", desc: "Classic street chicken chowmein", price: 100, category: "Chinese", isVeg: false },
+        { id: 14, name: "Chilly Patatoes", desc: "Crispy honey chilly glazed wedges", price: 110, category: "Chinese", isVeg: true },
+        { id: 15, name: "Paneer Manchurian", desc: "Golden paneer cubes in spicy sauce", price: 170, category: "Chinese", isVeg: true },
+        { id: 16, name: "Chilly Paneer", desc: "Diced paneer with bell peppers", price: 170, category: "Chinese", isVeg: true },
+        { id: 17, name: "Pasta Panne", desc: "Creamy white sauce pasta", price: 170, category: "Chinese", isVeg: true },
+        { id: 18, name: "Pasta Combo", desc: "Chef's special pasta selection", price: 170, category: "Chinese", isVeg: true },
+        { id: 19, name: "Veg Roll", desc: "Warm wrap with crunchy veggies", price: 100, category: "Rolls", isVeg: true },
+        { id: 20, name: "Paneer Veg Roll", desc: "Protein rich paneer wrap", price: 130, category: "Rolls", isVeg: true },
+        { id: 21, name: "Chilly Chicken Roll", desc: "Spicy chicken filling with sauces", price: 170, category: "Rolls", isVeg: false },
+        { id: 22, name: "Single Egg Roll", desc: "Single egg layered classic wrap", price: 100, category: "Rolls", isVeg: false },
+        { id: 23, name: "Double Egg Roll", desc: "Double protein egg layered wrap", price: 120, category: "Rolls", isVeg: false }
+    ];
+
+    let cart = {};
+    let activeTab = 'All';
+    let dietFilter = 'all';
+
+    const categories = ['All', 'Thalis', 'Rice', 'Chinese', 'Rolls'];
+
+    function init() {
+        renderTabs();
+        renderMenu();
+    }
+
+    function renderTabs() {
+        const container = document.getElementById('tabs-container');
+        container.innerHTML = categories.map(cat => `
+            <button onclick="setTab('${cat}')" class="category-tab ${activeTab === cat ? 'active' : ''}">
+                ${cat}
+            </button>
+        `).join('');
+    }
+
+    function setTab(cat) {
+        activeTab = cat;
+        renderTabs();
+        renderMenu();
+    }
+
+    function setDiet(diet) {
+        dietFilter = diet;
+        document.querySelectorAll('.diet-option').forEach(opt => opt.classList.remove('active'));
+        document.getElementById(`filter-${diet}`).classList.add('active');
+        renderMenu();
+    }
+
+    function renderMenu() {
+        const container = document.getElementById('menu-container');
+        let items = activeTab === 'All' ? menuData : menuData.filter(i => i.category === activeTab);
+        
+        if (dietFilter === 'veg') items = items.filter(i => i.isVeg);
+        if (dietFilter === 'non-veg') items = items.filter(i => !i.isVeg);
+        
+        container.innerHTML = items.map(item => {
+            const qty = cart[item.id]?.qty || 0;
+            return `
+                <div class="menu-card p-4 flex items-center gap-4">
+                    <div class="flex-grow">
+                        <div class="diet-indicator ${item.isVeg ? 'veg' : 'non-veg'}">
+                            <div class="diet-indicator-dot"></div>
+                        </div>
+                        <h4 class="font-bold text-emerald-950">${item.name}</h4>
+                        <p class="text-[11px] text-gray-400 line-clamp-1 mb-2">${item.desc}</p>
+                        <p class="font-bold text-emerald-800">₹${item.price}</p>
+                    </div>
+                    <div>
+                        ${qty === 0 ? `
+                            <button onclick="updateCart(${item.id}, 1)" class="add-btn shadow-md">Add</button>
+                        ` : `
+                            <div class="qty-control shadow-sm border border-emerald-100">
+                                <button onclick="updateCart(${item.id}, -1)" class="qty-btn"><i class="fa-solid fa-minus text-xs"></i></button>
+                                <span class="px-2 font-bold text-sm min-w-[20px] text-center">${qty}</span>
+                                <button onclick="updateCart(${item.id}, 1)" class="qty-btn"><i class="fa-solid fa-plus text-xs"></i></button>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function updateCart(id, delta) {
+        if (!cart[id]) {
+            const item = menuData.find(i => i.id === id);
+            cart[id] = { ...item, qty: 0 };
+        }
+        cart[id].qty += delta;
+        if (cart[id].qty <= 0) delete cart[id];
+        renderMenu();
+        updateSummary();
+        if (document.getElementById('cart-sheet').classList.contains('open')) renderCartItems();
+    }
+
+    function updateSummary() {
+        const items = Object.values(cart);
+        const count = items.reduce((s, i) => s + i.qty, 0);
+        const total = items.reduce((s, i) => s + (i.price * i.qty), 0);
+        const bar = document.getElementById('summary-bar');
+        const badge = document.getElementById('cart-badge');
+        
+        if (count > 0) {
+            bar.classList.remove('hidden');
+            badge.classList.remove('hidden');
+            badge.innerText = count;
+            document.getElementById('summary-count').innerText = `${count} Items Added`;
+            document.getElementById('summary-price').innerText = `₹${total}`;
+        } else {
+            bar.classList.add('hidden');
+            badge.classList.add('hidden');
+        }
+    }
+
+    function openCart() {
+        if (Object.keys(cart).length === 0) return;
+        document.getElementById('cart-sheet').classList.add('open');
+        document.getElementById('overlay').classList.add('opacity-100', 'pointer-events-auto');
+        renderCartItems();
+    }
+
+    function closeCart() {
+        document.getElementById('cart-sheet').classList.remove('open');
+        document.getElementById('overlay').classList.remove('opacity-100', 'pointer-events-auto');
+    }
+
+    function renderCartItems() {
+        const container = document.getElementById('cart-items-list');
+        const items = Object.values(cart);
+        const total = items.reduce((s, i) => s + (i.price * i.qty), 0);
+        document.getElementById('cart-final-total').innerText = `₹${total}`;
+        container.innerHTML = items.map(item => `
+            <div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-none">
+                <div class="flex items-center gap-3">
+                    <div class="diet-indicator ${item.isVeg ? 'veg' : 'non-veg'}"><div class="diet-indicator-dot"></div></div>
+                    <div><h5 class="font-bold text-sm">${item.name}</h5><p class="text-[10px] text-gray-400">₹${item.price} x ${item.qty}</p></div>
+                </div>
+                <div class="qty-control"><button onclick="updateCart(${item.id}, -1)" class="qty-btn py-1"><i class="fa-solid fa-minus text-[10px]"></i></button><span class="px-2 font-bold text-xs">${item.qty}</span><button onclick="updateCart(${item.id}, 1)" class="qty-btn py-1"><i class="fa-solid fa-plus text-[10px]"></i></button></div>
+            </div>
+        `).join('');
+    }
+
+    function sendOrder() {
+        const address = document.getElementById('address').value.trim();
+        if (!address) { alert("Please enter a delivery address."); return; }
+        const items = Object.values(cart);
+        let orderStr = "*📦 NEW ORDER - THE REFRESHMENT CAFÉ*\n\n";
+        items.forEach((item, idx) => { orderStr += `${idx + 1}. *${item.name}* (${item.qty}) - ₹${item.price * item.qty}\n`; });
+        const total = items.reduce((s, i) => s + (i.price * i.qty), 0);
+        orderStr += `\n*GRAND TOTAL: ₹${total}*\n\n📍 *ADDRESS:*\n${address}`;
+        window.open(`https://wa.me/919354957437?text=${encodeURIComponent(orderStr)}`, '_blank');
+    }
+
+    init();
+</script>
+</body>
+</html>
